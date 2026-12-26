@@ -29,3 +29,5 @@ jobs:
       pages: write
       id-token: write
     uses: rxova/shared/.github/workflows/pages-deploy.yml@main
+    with:
+      node-version: "26"

@@ -2,7 +2,8 @@
 
 ## Setup
 
-Node 22.13 or newer, and pnpm through Corepack:
+Node 26 or newer (`.nvmrc` pins it), and pnpm through Corepack. The published packages support an
+older Node, the `engines` floor in their own `package.json`, which CI tests:
 
 ```sh
 corepack enable
