@@ -1,7 +1,8 @@
 name: CI
 
 # Every job is a reusable workflow from rxova/shared, called at @main. What
-# stays here is the graph: which jobs run, and when.
+# stays here is the graph: which jobs run, and when. `node-version` is the major
+# `.nvmrc` pins.
 
 on:
   push:
@@ -23,6 +24,8 @@ jobs:
   commitlint:
     name: commit messages
     uses: rxova/shared/.github/workflows/commit-messages.yml@main
+    with:
+      node-version: "26"
 
   checks:
     name: lint · format · types · build
@@ -30,6 +33,7 @@ jobs:
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/repo-checks.yml@main
     with:
+      node-version: "26"
       extra-command: pnpm run check:llms
 
   test:
@@ -37,6 +41,9 @@ jobs:
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/unit-tests.yml@main
+    with:
+      node-versions: "[22, 24, 26]"
+      coverage-node-version: "26"
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -45,18 +52,26 @@ jobs:
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/supply-chain.yml@main
+    with:
+      node-version: "26"
 
   pack-smoke:
     name: package contract
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/package-contract.yml@main
+    with:
+      node-version: "26"
 
+  # Development is on Node 26 but the packages keep their own `engines` floor, so
+  # each packed tarball is installed and imported on exactly that version.
   compat:
     name: packages on their oldest node
     needs: [commitlint]
     if: needs.commitlint.outputs.code-changed == 'true'
     uses: rxova/shared/.github/workflows/node-floor-smoke.yml@main
+    with:
+      node-version: "26"
 
   docs:
     name: docs build
@@ -65,6 +80,8 @@ jobs:
       needs.commitlint.outputs.code-changed == 'true' ||
       needs.commitlint.outputs.docs-changed == 'true'
     uses: rxova/shared/.github/workflows/docs-build.yml@main
+    with:
+      node-version: "26"
 
   docs-checks:
     name: docs checks
@@ -72,12 +89,15 @@ jobs:
     if: needs.commitlint.outputs.docs-only == 'true'
     uses: rxova/shared/.github/workflows/docs-checks.yml@main
     with:
+      node-version: "26"
       command: pnpm run prettier:check
 
   changeset:
     name: changeset present
     needs: [commitlint]
     uses: rxova/shared/.github/workflows/changeset-gate.yml@main
+    with:
+      node-version: "26"
 
   # The one context branch protection requires. `skipped` passes; `failure`
   # and `cancelled` do not.

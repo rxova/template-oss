@@ -1,6 +1,6 @@
 # Agent guide
 
-pnpm + Turborepo monorepo. Node >= 22.13. TypeScript everywhere, ESM only.
+pnpm + Turborepo monorepo. Node >= 26 to develop. TypeScript everywhere, ESM only.
 
 ## Layout
 
